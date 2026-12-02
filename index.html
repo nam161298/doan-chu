@@ -15,11 +15,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
+@property --bg{syntax:'<color>';inherits:true;initial-value:#b3122b}
+@property --bg2{syntax:'<color>';inherits:true;initial-value:#8e0d21}
 :root{
   --bg:#b3122b; --bg2:#8e0d21; --ink:#fff; --muted:rgba(255,255,255,.75);
   --gold:#ffd23f; --ok:#16a34a; --skip:#f59e0b; --card:rgba(255,255,255,.12);
   --font:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
+:root[data-level=hard]{--bg:#3a2a9e;--bg2:#1f1560}
+:root.anim{transition:--bg .6s ease,--bg2 .6s ease}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{background:var(--bg);color:var(--ink);font-family:var(--font);
@@ -36,13 +40,20 @@ h1{font-size:32px;font-weight:900;letter-spacing:.5px}
 h1 span{color:var(--gold)}
 .sub{color:var(--muted);font-size:15px;margin-bottom:14px;line-height:1.35}
 .pills{display:flex;gap:8px}
+h1 .ov{display:inline-block;margin-left:.35em;font-size:.55em;letter-spacing:2px;color:#fff;opacity:0;transform:translateY(4px);transition:opacity .4s,transform .4s;vertical-align:middle}
+:root[data-level=hard] h1 .ov{opacity:.9;transform:none}
+.modebar{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;background:rgba(0,0,0,.3);border-radius:999px;padding:4px;z-index:5;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.modebar button{position:relative;z-index:1;width:110px;padding:10px 0;border-radius:999px;background:none;font-weight:800;font-size:15px;color:var(--muted);transition:color .3s}
+.modebar button.sel{color:#3a1a00}
+.modebar .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:110px;background:var(--gold);border-radius:999px;transition:transform .35s cubic-bezier(.4,0,.2,1)}
+:root[data-level=hard] .modebar .thumb{transform:translateX(110px)}
 .pill.sel{background:var(--gold);color:#3a1a00}
 .pill{color:inherit;text-decoration:none;background:var(--card);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
 .row label{color:var(--muted);font-size:14px;margin-right:4px}
 .seg{background:var(--card);border-radius:12px;padding:8px 12px;font-weight:700;font-size:15px}
 .seg.sel{background:var(--gold);color:#3a1a00}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding-bottom:100px}
 .cat{background:var(--card);border-radius:16px;padding:16px 12px;text-align:left;min-height:86px;
   display:flex;flex-direction:column;justify-content:space-between;transition:transform .1s}
 .cat:active{transform:scale(.96)}
@@ -105,13 +116,14 @@ h1 span{color:var(--gold)}
 
 <section id="home" class="screen on">
   <div class="top">
-    <h1>Đoán <span>Chữ</span></h1>
-    <span class="pills"><span id="lvl"></span> <button class="pill" id="langBtn">DE</button></span>
+    <h1>Đoán <span>Chữ</span><span class="ov" id="ovTag">OV</span></h1>
+    <span class="pills"><button class="pill" id="langBtn">DE</button></span>
   </div>
   <p class="sub" data-t="tagline"></p>
   <div class="note" id="sensorNote"></div>
   <div class="row"><label data-t="time"></label><span id="times"></span></div>
   <div class="grid" id="cats"></div>
+  <div class="modebar" id="lvl"><i class="thumb"></i><button data-l="easy">Dễ</button><button data-l="hard">OV</button></div>
 </section>
 
 <section id="ready" class="screen">
@@ -224,6 +236,10 @@ let lang = store.get("lang","vi");
 let roundSec = store.get("sec",60);
 let level = store.get("level","easy");   // "easy" = Đoán Chữ (leicht), "hard" = OV (schwer)
 let CATS = level==="easy" ? CATS_EASY : CATS_HARD;
+document.documentElement.dataset.level=level;
+function setThemeColor(){document.querySelector('meta[name="theme-color"]').content=level==="hard"?"#3a2a9e":"#b3122b"}
+setThemeColor();
+requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.add("anim")));
 const T = k => TXT[lang][k];
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id))}
@@ -299,7 +315,7 @@ function renderHome(){
   $("langBtn").textContent = lang==="vi" ? "DE" : "VI";
   $("times").innerHTML=[60,90,120].map(s=>`<button class="seg${s===roundSec?" sel":""}" data-s="${s}">${s}s</button>`).join(" ");
   const rand={id:"rand",i:"🎯",vi:TXT.vi.rand,de:TXT.de.rand};
-  $("lvl").innerHTML=`<button class="pill${level==="easy"?" sel":""}" data-l="easy">Dễ</button> <button class="pill${level==="hard"?" sel":""}" data-l="hard">OV</button>`;
+  document.querySelectorAll("#lvl [data-l]").forEach(b=>b.classList.toggle("sel",b.dataset.l===level));
   const all={id:"all",i:"🎲",vi:TXT.vi.all,de:TXT.de.all,w:[...new Set(CATS.flatMap(c=>c.w))]};
   $("cats").innerHTML=[all,rand,...CATS].map(c=>`<button class="cat" data-c="${c.id}"><i>${c.i}</i><b>${c[lang]}</b><small>${c.w?T("words")(c.w.length):T("randSub")}</small></button>`).join("");
   $("tapOk").querySelector("span").textContent=T("tapOk"); $("tapSkip").querySelector("span").textContent=T("tapSkip");
@@ -308,7 +324,7 @@ function renderHome(){
 $("langBtn").onclick=()=>{lang=lang==="vi"?"de":"vi";store.set("lang",lang);renderHome()};
 $("times").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;roundSec=+b.dataset.s;store.set("sec",roundSec);renderHome()};
 $("cats").onclick=e=>{const b=e.target.closest("[data-c]");if(b)startRound(b.dataset.c)};
-$("lvl").onclick=e=>{const b=e.target.closest("[data-l]");if(!b||b.dataset.l===level)return;level=b.dataset.l;store.set("level",level);CATS=level==="easy"?CATS_EASY:CATS_HARD;for(const k in decks)delete decks[k];renderHome()};
+$("lvl").onclick=e=>{const b=e.target.closest("[data-l]");if(!b||b.dataset.l===level)return;level=b.dataset.l;store.set("level",level);document.documentElement.dataset.level=level;setThemeColor();CATS=level==="easy"?CATS_EASY:CATS_HARD;for(const k in decks)delete decks[k];renderHome()};
 
 /* ---------- Bewegungssensor ---------- */
 // tilt = Anteil der Schwerkraft senkrecht zum Bildschirm:
