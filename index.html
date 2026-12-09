@@ -8,18 +8,18 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Đoán Chữ">
-<meta name="theme-color" content="#b3122b">
+<meta name="theme-color" content="#da251d">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-@property --bg{syntax:'<color>';inherits:true;initial-value:#b3122b}
-@property --bg2{syntax:'<color>';inherits:true;initial-value:#8e0d21}
+@property --bg{syntax:'<color>';inherits:true;initial-value:#da251d}
+@property --bg2{syntax:'<color>';inherits:true;initial-value:#a8170f}
 :root{
-  --bg:#b3122b; --bg2:#8e0d21; --ink:#fff; --muted:rgba(255,255,255,.75);
-  --gold:#ffd23f; --ok:#16a34a; --skip:#f59e0b; --card:rgba(255,255,255,.12);
+  --bg:#da251d; --bg2:#a8170f; --ink:#fff; --muted:rgba(255,255,255,.75);
+  --gold:#ffff00; --ok:#16a34a; --skip:#f59e0b; --card:rgba(255,255,255,.12);
   --font:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
 :root[data-level=hard]{--bg:#3a2a9e;--bg2:#1f1560}
@@ -239,7 +239,7 @@ let roundSec = store.get("sec",60);
 let level = store.get("level","easy");   // "easy" = Đoán Chữ (leicht), "hard" = OV (schwer)
 let CATS = level==="easy" ? CATS_EASY : CATS_HARD;
 document.documentElement.dataset.level=level;
-function setThemeColor(){document.querySelector('meta[name="theme-color"]').content=level==="hard"?"#3a2a9e":"#b3122b"}
+function setThemeColor(){document.querySelector('meta[name="theme-color"]').content=level==="hard"?"#3a2a9e":"#da251d"}
 setThemeColor();
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.add("anim")));
 const T = k => TXT[lang][k];
