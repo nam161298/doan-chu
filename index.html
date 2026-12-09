@@ -56,6 +56,8 @@ h1 .ov{display:inline-block;margin-left:.35em;font-size:.55em;letter-spacing:2px
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding-bottom:100px}
 .cat{background:var(--card);border-radius:16px;padding:16px 12px;text-align:left;min-height:86px;
   display:flex;flex-direction:column;justify-content:space-between;transition:transform .1s}
+.grid.top{grid-template-columns:1fr 1fr;padding-bottom:0;margin-bottom:26px}
+.grid.top .cat{height:100%}
 .cat:active{transform:scale(.96)}
 .cat b{font-size:17px;line-height:1.2}
 .cat i{font-style:normal;font-size:26px}
@@ -122,7 +124,7 @@ h1 .ov{display:inline-block;margin-left:.35em;font-size:.55em;letter-spacing:2px
   <p class="sub" data-t="tagline"></p>
   <div class="note" id="sensorNote"></div>
   <div class="row"><label data-t="time"></label><span id="times"></span></div>
-  <div class="grid" id="cats"></div>
+  <div id="cats"></div>
   <div class="modebar" id="lvl"><i class="thumb"></i><button data-l="easy">Dễ</button><button data-l="hard">OV</button></div>
 </section>
 
@@ -317,7 +319,8 @@ function renderHome(){
   const rand={id:"rand",i:"🎯",vi:TXT.vi.rand,de:TXT.de.rand};
   document.querySelectorAll("#lvl [data-l]").forEach(b=>b.classList.toggle("sel",b.dataset.l===level));
   const all={id:"all",i:"🎲",vi:TXT.vi.all,de:TXT.de.all,w:[...new Set(CATS.flatMap(c=>c.w))]};
-  $("cats").innerHTML=[all,rand,...CATS].map(c=>`<button class="cat" data-c="${c.id}"><i>${c.i}</i><b>${c[lang]}</b>${c.w?"":`<small>${T("randSub")}</small>`}</button>`).join("");
+  const catBtn=c=>`<button class="cat" data-c="${c.id}"><i>${c.i}</i><b>${c[lang]}</b>${c.w?"":`<small>${T("randSub")}</small>`}</button>`;
+  $("cats").innerHTML=`<div class="grid top">${[all,rand].map(catBtn).join("")}</div><div class="grid">${CATS.map(catBtn).join("")}</div>`;
   $("tapOk").querySelector("span").textContent=T("tapOk"); $("tapSkip").querySelector("span").textContent=T("tapSkip");
   $("again").textContent=T("again"); $("toHome").textContent=T("home");
 }
