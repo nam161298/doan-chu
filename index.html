@@ -317,7 +317,7 @@ function renderHome(){
   const rand={id:"rand",i:"🎯",vi:TXT.vi.rand,de:TXT.de.rand};
   document.querySelectorAll("#lvl [data-l]").forEach(b=>b.classList.toggle("sel",b.dataset.l===level));
   const all={id:"all",i:"🎲",vi:TXT.vi.all,de:TXT.de.all,w:[...new Set(CATS.flatMap(c=>c.w))]};
-  $("cats").innerHTML=[all,rand,...CATS].map(c=>`<button class="cat" data-c="${c.id}"><i>${c.i}</i><b>${c[lang]}</b><small>${c.w?T("words")(c.w.length):T("randSub")}</small></button>`).join("");
+  $("cats").innerHTML=[all,rand,...CATS].map(c=>`<button class="cat" data-c="${c.id}"><i>${c.i}</i><b>${c[lang]}</b>${c.w?"":`<small>${T("randSub")}</small>`}</button>`).join("");
   $("tapOk").querySelector("span").textContent=T("tapOk"); $("tapSkip").querySelector("span").textContent=T("tapSkip");
   $("again").textContent=T("again"); $("toHome").textContent=T("home");
 }
